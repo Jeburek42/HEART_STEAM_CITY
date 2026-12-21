@@ -2623,14 +2623,15 @@ function parseVideoAction(lineNumber, line, cleanLine, story, currentScene) {
       }
 
       var choiceBody = cleanLine.substring(6).trim();
-      var choiceMatchKw = choiceBody.match(/^"([^"]+)"\s*(?:->\s*(.+))?$/);
+      var choiceMatchKw = choiceBody.match(/^"([^"]+)"\s*(?:if\s+(.+)|->\s*(.+))?$/);
       if (!choiceMatchKw) {
         addParseError(lineNumber, line, 'Invalid "choice" syntax. Use: choice "text" or choice "text" -> sceneId', true);
         return;
       }
 
       var choiceText = choiceMatchKw[1].trim();
-      var choiceTarget = choiceMatchKw[2] ? choiceMatchKw[2].trim() : '';
+      var choiceTarget = choiceMatchKw[3] ? choiceMatchKw[3].trim() : '';
+      var choiceCondition = choiceMatchKw[2] ? choiceMatchKw[2].trim() : '';
 
       if (!choiceText) {
         addParseError(lineNumber, line, 'Empty text in "choice"', true);
@@ -2656,6 +2657,7 @@ function parseVideoAction(lineNumber, line, cleanLine, story, currentScene) {
         });
       }
 
+      if (choiceCondition) newChoice.condition = choiceCondition;
       menuBlock.menuAction.choices.push(newChoice);
       menuBlock.currentChoice = newChoice;
       return;

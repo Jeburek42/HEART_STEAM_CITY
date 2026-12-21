@@ -5825,7 +5825,11 @@ function executeAction(action) {
       return true;
 
     case "choice":
-      showChoices(action.choices || [], action);
+      var availableChoices = (action.choices || []).filter(function(choice) {
+        return !choice.condition || !!evaluateSafeExpression(choice.condition, state.vars);
+      });
+      if (!availableChoices.length) return false;
+      showChoices(availableChoices, action);
       return true;
 
     case "goto":
@@ -13001,12 +13005,15 @@ function buildMermaidGraph(story, unreachableList, options) {
 
     collectSceneActionStats(actions);
 
+    var renderedTargets = Object.create(null);
     // Рёбра графа считаем отдельно по верхнему уровню:
     // Общий модуль графа сам рекурсивно обходит вложенные goto в choice/if_block.
     for (var a = 0; a < actions.length; a++) {
       var act = actions[a];
       if (!act || !act.type) continue;
       window.VN_STORY_GRAPH.forEachOutgoingTarget([act], function (edge) {
+        if (renderedTargets[edge.to]) return;
+        renderedTargets[edge.to] = true;
         var lbl = String(edge.label || "");
         if (lbl.length > 40) lbl = lbl.substring(0, 40) + "...";
 
